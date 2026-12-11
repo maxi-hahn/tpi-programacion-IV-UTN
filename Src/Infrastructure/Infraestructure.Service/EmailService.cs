@@ -31,7 +31,7 @@ namespace Infrastructure.Service {
                 Text = body
             };
 
-            var logPath = "smtp.log";
+            var logPath = Path.Combine(Path.GetTempPath(), "smtp.log");
             using var protocolLogger = new ProtocolLogger(logPath);
             using var smtp = new SmtpClient(protocolLogger);
 
