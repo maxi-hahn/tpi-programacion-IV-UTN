@@ -66,6 +66,7 @@ jobs:
           az webapp config appsettings set --name $appName --resource-group $rg --settings "MercadoPago__AccessToken=$env:MERCADOPAGO_ACCESS_TOKEN"
           az webapp config appsettings set --name $appName --resource-group $rg --settings "MercadoPago__NotificationUrl=$env:MERCADOPAGO_NOTIFICATION_URL"
           az webapp config appsettings set --name $appName --resource-group $rg --settings "AppSettings__BaseUrl=$env:APP_BASE_URL"
+          az webapp config appsettings set --name $appName --resource-group $rg --settings "Frontend__BaseUrl=$env:APP_BASE_URL"
 
       - name: Deploy to Azure Web App
         id: deploy-to-webapp
