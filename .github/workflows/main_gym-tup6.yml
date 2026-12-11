@@ -2,9 +2,6 @@
 # More GitHub Actions for Azure: https://github.com/Azure/actions
 name: Build and deploy ASP.Net Core app to Azure Web App - Gym-tup6
 on:
-  push:
-    branches:
-      - main
   workflow_dispatch:
 jobs:
   build:
