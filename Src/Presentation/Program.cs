@@ -84,12 +84,23 @@ builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
 
 builder.Services.AddHostedService<SubscriptionBackgroundService>();
 
+var allowedOrigins = new[]
+{
+    builder.Configuration["AppSettings:BaseUrl"],
+    builder.Configuration["Frontend:BaseUrl"],
+    "http://localhost:5173"
+}
+.Where(origin => !string.IsNullOrWhiteSpace(origin))
+.Select(origin => origin!.TrimEnd('/'))
+.Distinct(StringComparer.OrdinalIgnoreCase)
+.ToArray();
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactPolicy", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
@@ -118,15 +129,6 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy(Policies.AdminOSysAdmin, policy => policy.RequireRole("Admin", "SysAdmin"));
 });
 
-builder.Services.AddCors(options =>
-{
-    options.AddPolicy("FrontendDev", policy =>
-    {
-        policy.WithOrigins("http://localhost:5173")
-              .AllowAnyHeader()
-              .AllowAnyMethod();
-    });
-});
 
 builder.Services.AddScoped<IPasswordHasherService, PasswordHasherService>();
 
@@ -184,8 +186,6 @@ using (var scope = app.Services.CreateScope())
 //app.UseHttpsRedirection();
 app.UseCors("ReactPolicy");
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-
-app.UseCors("FrontendDev");
 
 app.UseAuthentication();
 app.UseAuthorization();
