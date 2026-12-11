@@ -157,7 +157,8 @@ namespace Infrastructure.Service
                     success = $"{frontendBaseUrl}/payment/success",
                     failure = $"{frontendBaseUrl}/payment/failure",
                     pending = $"{frontendBaseUrl}/payment/pending"
-                }
+                },
+                auto_return = "approved"
             };
 
 
