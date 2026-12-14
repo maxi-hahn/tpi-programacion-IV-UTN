@@ -122,7 +122,7 @@ namespace Infrastructure.Service
             if (!_hasher.Verify(request.Password, user.Password))
                 throw new UnauthorizedException("Invalid email or password");
 
-            if (!user.IsActive)
+            if (user is not SysAdmin && !user.IsActive)
                 throw new ForbiddenException("Account disabled");
 
             string? planName = null;

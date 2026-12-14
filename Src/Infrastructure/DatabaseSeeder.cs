@@ -24,16 +24,17 @@ namespace Infrastructure {
         {
             await _context.Database.MigrateAsync();
 
-            var adminExists = await _context.Users
+            var sysAdmins = await _context.Users
                 .OfType<SysAdmin>()
-                .AnyAsync();
+                .ToListAsync();
 
-            if (!adminExists)
+            if (!sysAdmins.Any())
             {
                 var admin = new SysAdmin
                 {
                     Name = _configuration["SeedAdmin:Name"]!,
                     Email = _configuration["SeedAdmin:Email"]!,
+                    IsActive = true,
                     Password = _hasher.Hash(
                         _configuration["SeedAdmin:Password"]!)
                 };
@@ -41,6 +42,18 @@ namespace Infrastructure {
                 _context.Users.Add(admin);
 
                 await _context.SaveChangesAsync();
+            }
+            else
+            {
+                var inactiveAdmins = sysAdmins.Where(a => !a.IsActive).ToList();
+                if (inactiveAdmins.Any())
+                {
+                    foreach (var admin in inactiveAdmins)
+                    {
+                        admin.IsActive = true;
+                    }
+                    await _context.SaveChangesAsync();
+                }
             }
         }
     }

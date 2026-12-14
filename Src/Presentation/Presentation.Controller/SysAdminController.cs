@@ -45,6 +45,9 @@ namespace Presentation.Presentation.Controller
             if (user == null)
                 return NotFound(new { message = "Usuario no encontrado." });
 
+            if (user is Domain.Entity.SysAdmin)
+                return BadRequest(new { message = "No se puede deshabilitar una cuenta SysAdmin." });
+
             // Cambiar estado
             user.IsActive = !user.IsActive;
             await _service.Update(userId, user);
@@ -86,6 +89,10 @@ namespace Presentation.Presentation.Controller
         [HttpDelete("deleteUser")]
         public async Task<ActionResult> DeleteUser(Guid id)
         {
+            var user = await _service.GetById(id);
+            if (user is Domain.Entity.SysAdmin)
+                return BadRequest(new { message = "No se puede eliminar una cuenta SysAdmin." });
+
             await _service.Delete(id);
             return Ok(new
             {
