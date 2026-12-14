@@ -63,7 +63,9 @@ namespace Application.Services
                 // Caso 2: Suscripción vencida (full DateTime — fires same hour, not next day)
                 else if (isExpired)
                 {
-                    client.IsActive = false;
+                    client.Id_Plan = null;
+                    client.SubscriptionStartDate = null;
+                    client.SubscriptionEndDate = null;
 
                     await _emailService.SendEmailAsync(
                         client.Email,

@@ -73,6 +73,7 @@ namespace Infrastructure.Service
                 Email = request.Email,
                 Password = hashedPassword,
                 Dni = request.Dni,
+                IsActive = true,
                 EmailVerified = false,
                 VerificationToken = verificationToken,
                 VerificationTokenExpiration = verificationExpiration
@@ -120,6 +121,9 @@ namespace Infrastructure.Service
 
             if (!_hasher.Verify(request.Password, user.Password))
                 throw new UnauthorizedException("Invalid email or password");
+
+            if (!user.IsActive)
+                throw new ForbiddenException("Account disabled");
 
             string? planName = null;
 

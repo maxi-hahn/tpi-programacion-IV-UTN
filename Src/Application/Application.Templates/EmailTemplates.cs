@@ -75,9 +75,9 @@
             return $@"
             <h2>Hola {userName}</h2>
 
-            <p>Tu cuenta ha sido <strong>desactivada</strong> por un administrador.</p>
+            <p>Tu cuenta ha sido <strong>deshabilitada</strong> por un administrador.</p>
 
-            <p>Si crees que esto es un error, por favor contacta con soporte.</p>
+            <p>Por favor, comunicate directamente con la administración del gimnasio para resolver tu situación.</p>
 
             <p>No podrás acceder al sistema hasta que tu cuenta sea reactivada.</p>";
         }

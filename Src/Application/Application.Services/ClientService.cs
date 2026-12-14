@@ -146,7 +146,6 @@ namespace Application.Services
             client.Id_Plan = null;
             client.SubscriptionStartDate = null;
             client.SubscriptionEndDate = null;
-            client.IsActive = false;
 
             await _userRepo.Update(client);
             await _userRepo.Save();
