@@ -1,5 +1,6 @@
 using Application.Exceptions;
 using Application.Interfaces;
+using Application.Templates;
 using System.Text.Json;
 using Domain.Entity;
 using Domain.Interface;
@@ -13,6 +14,7 @@ namespace Application.Services
         private readonly IUserRepository _userRepo;
         private readonly INotificationService _notificationService;
         private readonly IClassRepository _classRepo;
+        private readonly IEmailService _emailService;
 
         private async Task<bool> HasOverlap(
             Guid classId,
@@ -35,13 +37,15 @@ namespace Application.Services
             IInscriptionRepository inscriptionRepo,
             IUserRepository userRepo,
             INotificationService notificationService,
-            IClassRepository classRepo)
+            IClassRepository classRepo,
+            IEmailService emailService)
         {
             _repository = repository;
             _inscriptionRepo = inscriptionRepo;
             _userRepo = userRepo;
             _notificationService = notificationService;
             _classRepo = classRepo;
+            _emailService = emailService;
         }
 
         private async Task NotifyAllClients(string title, string message, string type, string? data = null)
@@ -175,6 +179,51 @@ namespace Application.Services
                 isActive = isActive,
                 action = isActive ? "enabled" : "disabled"
             });
+
+            if (!isActive)
+            {
+                var activeInscriptions = (await _inscriptionRepo.GetActiveByScheduleWithUser(id)).ToList();
+
+                foreach (var inscription in activeInscriptions)
+                {
+                    inscription.IsActive = false;
+                    inscription.IsConsumed = false;
+                    await _inscriptionRepo.Update(inscription);
+                }
+
+                if (activeInscriptions.Any())
+                {
+                    await _inscriptionRepo.Save();
+                }
+
+                foreach (var inscription in activeInscriptions)
+                {
+                    await _notificationService.CreateNotification(
+                        inscription.UserId,
+                        "Horario deshabilitado",
+                        $"El horario de {className} ({inscription.ClassDate:dd/MM/yyyy HH:mm}) fue deshabilitado momentáneamente. Se te reintegró el cupo.",
+                        "ScheduleUpdated",
+                        jsonData);
+
+                    if (!string.IsNullOrWhiteSpace(inscription.User?.Email))
+                    {
+                        try
+                        {
+                            await _emailService.SendEmailAsync(
+                                inscription.User.Email,
+                                $"Horario deshabilitado: {className}",
+                                EmailTemplates.ClassDisabledRefunded(
+                                    inscription.User.Name,
+                                    className,
+                                    inscription.ClassDate));
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Error sending schedule disabled email to {inscription.User.Email}: {ex.Message}");
+                        }
+                    }
+                }
+            }
 
             await NotifyAllClients(
                 "Horario modificado",

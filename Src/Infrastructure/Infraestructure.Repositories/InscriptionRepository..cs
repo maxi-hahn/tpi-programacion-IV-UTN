@@ -98,6 +98,14 @@ namespace Infrastructure.Repositories
                 .ToListAsync();
         }
 
+        public async Task<IEnumerable<Inscription>> GetActiveByClassWithUser(Guid classId)
+        {
+            return await _context.Inscriptions
+                .Include(i => i.User)
+                .Where(i => i.ClassId == classId && i.IsActive)
+                .ToListAsync();
+        }
+
         public async Task<bool> ExistsByClassId(Guid classId)
         {
             return await _context.Inscriptions.AnyAsync(i =>

@@ -19,6 +19,8 @@ namespace Domain.Interface
 
         Task<IEnumerable<Inscription>> GetByClassId(Guid classId);
 
+        Task<IEnumerable<Inscription>> GetActiveByClassWithUser(Guid classId);
+
         Task<bool> ExistsByClassId(Guid classId);
 
         Task<int> CountActiveByClassId(Guid classId);

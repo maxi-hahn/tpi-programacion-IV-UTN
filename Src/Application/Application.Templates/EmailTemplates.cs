@@ -91,5 +91,17 @@
 
             <p>Ya puedes acceder al sistema y disfrutar de nuestros servicios.</p>";
         }
+
+        public static string ClassDisabledRefunded(string userName, string className, DateTime classDate)
+        {
+            return $@"
+            <h2>Hola {userName}</h2>
+
+            <p>Te informamos que la clase de <strong>{className}</strong> del día <strong>{classDate:dd/MM/yyyy}</strong> a las <strong>{classDate:HH:mm}</strong> ha sido deshabilitada momentáneamente por la administración del gimnasio.</p>
+
+            <p>Tu reserva fue cancelada automáticamente y <strong>se te reintegró el cupo correspondiente</strong> a tu cuenta.</p>
+
+            <p>Podés volver a reservar otro horario cuando quieras desde la plataforma.</p>";
+        }
     }
 }

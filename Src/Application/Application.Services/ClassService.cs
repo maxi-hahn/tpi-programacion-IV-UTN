@@ -1,5 +1,6 @@
 using Application.Exceptions;
 using Application.Interfaces;
+using Application.Templates;
 using System.Text.Json;
 using Domain.Entity;
 using Domain.Interface;
@@ -12,17 +13,20 @@ namespace Application.Services
         private readonly IInscriptionRepository _inscriptionRepo;
         private readonly IUserRepository _userRepo;
         private readonly INotificationService _notificationService;
+        private readonly IEmailService _emailService;
 
         public ClassService(
             IClassRepository repo,
             IInscriptionRepository inscriptionRepo,
             IUserRepository userRepo,
-            INotificationService notificationService)
+            INotificationService notificationService,
+            IEmailService emailService)
         {
             _repo = repo;
             _inscriptionRepo = inscriptionRepo;
             _userRepo = userRepo;
             _notificationService = notificationService;
+            _emailService = emailService;
         }
 
         private async Task NotifyAllClients(string title, string message, string type, string? data = null)
@@ -131,11 +135,56 @@ namespace Application.Services
 
             if (!isActive)
             {
-                await NotifyAllClients(
-                    "Clase deshabilitada",
-                    "La clase ha sido deshabilitada.",
-                    "ClassDisabled",
-                    jsonData);
+                var activeInscriptions = (await _inscriptionRepo.GetActiveByClassWithUser(id)).ToList();
+
+                foreach (var inscription in activeInscriptions)
+                {
+                    inscription.IsActive = false;
+                    inscription.IsConsumed = false;
+                    await _inscriptionRepo.Update(inscription);
+                }
+
+                if (activeInscriptions.Any())
+                {
+                    await _inscriptionRepo.Save();
+                }
+
+                foreach (var inscription in activeInscriptions)
+                {
+                    await _notificationService.CreateNotification(
+                        inscription.UserId,
+                        "Clase deshabilitada",
+                        $"La clase de {gymClass.Name} ({inscription.ClassDate:dd/MM/yyyy HH:mm}) fue deshabilitada momentáneamente. Se te reintegró el cupo.",
+                        "ClassDisabled",
+                        jsonData);
+
+                    if (!string.IsNullOrWhiteSpace(inscription.User?.Email))
+                    {
+                        try
+                        {
+                            await _emailService.SendEmailAsync(
+                                inscription.User.Email,
+                                $"Clase deshabilitada: {gymClass.Name}",
+                                EmailTemplates.ClassDisabledRefunded(
+                                    inscription.User.Name,
+                                    gymClass.Name,
+                                    inscription.ClassDate));
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Error sending class disabled email to {inscription.User.Email}: {ex.Message}");
+                        }
+                    }
+                }
+
+                if (!activeInscriptions.Any())
+                {
+                    await NotifyAllClients(
+                        "Clase deshabilitada",
+                        "La clase ha sido deshabilitada.",
+                        "ClassDisabled",
+                        jsonData);
+                }
             }
             else
             {
