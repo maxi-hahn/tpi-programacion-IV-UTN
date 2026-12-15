@@ -35,6 +35,15 @@ namespace Infrastructure.Repositories
                 .ToListAsync();
         }
 
+        public async Task<IEnumerable<Inscription>> GetActiveByScheduleWithUser(Guid scheduleId)
+        {
+            return await _context.Inscriptions
+                .Include(i => i.User)
+                .Where(i => i.ScheduleId == scheduleId && i.IsActive)
+                .OrderBy(i => i.InscriptionDate)
+                .ToListAsync();
+        }
+
         public async Task<Inscription?> GetByUserAndSchedule(Guid userId, Guid scheduleId)
         {
             return await _context.Inscriptions

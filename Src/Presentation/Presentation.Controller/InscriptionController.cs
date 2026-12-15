@@ -71,6 +71,14 @@ namespace Presentation.Presentation.Controller
         }
 
         [Authorize(Policy = Policies.AdminOSysAdmin)]
+        [HttpGet("schedule/{scheduleId}")]
+        public async Task<IActionResult> GetScheduleEnrolledUsers(Guid scheduleId)
+        {
+            var result = await _service.GetEnrolledUsersBySchedule(scheduleId);
+            return Ok(result);
+        }
+
+        [Authorize(Policy = Policies.AdminOSysAdmin)]
         [HttpDelete("user/{userId}/{scheduleId}")]
         public async Task<IActionResult> UnsubscribeUser(Guid userId, Guid scheduleId)
         {

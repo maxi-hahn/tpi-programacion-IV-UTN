@@ -9,6 +9,8 @@ namespace Domain.Interface
 
         Task<IEnumerable<Inscription>> GetByScheduleId(Guid scheduleId);
 
+        Task<IEnumerable<Inscription>> GetActiveByScheduleWithUser(Guid scheduleId);
+
         Task<Inscription?> GetByUserAndSchedule(Guid userId, Guid scheduleId);
 
         Task<bool> ExistsByScheduleId(Guid scheduleId);

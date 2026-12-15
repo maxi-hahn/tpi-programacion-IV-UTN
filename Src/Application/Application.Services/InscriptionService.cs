@@ -338,6 +338,22 @@ namespace Application.Services
             return inscriptions.Select(i => i.ToMyInscriptionResponse());
         }
 
+        public async Task<IEnumerable<ScheduleEnrolledUserResponse>> GetEnrolledUsersBySchedule(Guid scheduleId)
+        {
+            var inscriptions = await _inscriptionRepo.GetActiveByScheduleWithUser(scheduleId);
+
+            return inscriptions.Select(i => new ScheduleEnrolledUserResponse
+            {
+                InscriptionId = i.Id,
+                UserId = i.UserId,
+                Name = i.User?.Name ?? string.Empty,
+                Email = i.User?.Email ?? string.Empty,
+                Dni = i.User?.Dni ?? 0,
+                ClassDate = i.ClassDate,
+                InscriptionDate = i.InscriptionDate
+            });
+        }
+
         public async Task<InscriptionResult> UnsubscribeUser(Guid adminUserId, Guid targetUserId, Guid scheduleId)
         {
             var targetUser = await _userRepo.GetById(targetUserId);
